@@ -1,5 +1,5 @@
-# Local stack: the audit API plus PostgreSQL 16 with pgvector (the audit table uses plain PostgreSQL).
-# Run: docker compose up --build   then open http://localhost:19053/docs
+# Local stack: the audit API, PostgreSQL 16 with pgvector, and the React console.
+# Run: docker compose up --build   then open http://localhost:18053 (console) or http://localhost:19053/docs (Swagger)
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -23,3 +23,18 @@ services:
       postgres:
         condition: service_healthy
     ports: ["19053:8000"]
+
+  ui:
+    build: ./ui
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["18053:18053"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18053/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5

@@ -1,0 +1,104 @@
+/* ch53 additions on top of the ch30 shell styles. Reuses the design tokens from index.css. */
+
+.role-select {
+  margin-top: 2px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.topbar-user .who { display: flex; flex-direction: column; gap: 2px; }
+.topbar-user .role { font-size: 0.72rem; color: var(--text-muted); }
+
+.mono { font-family: var(--mono); }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.section-title { margin: 26px 0 10px; font-size: 1.1rem; }
+.status-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.status-cards { margin-bottom: 14px; }
+.kpi-good .kpi-value { color: var(--good); }
+.kpi-bad .kpi-value { color: var(--bad); }
+.kpi-info .kpi-value { color: var(--info); }
+.guarantee-list, .check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.guarantee-list li, .check-list li { display: flex; gap: 8px; align-items: flex-start; }
+.guarantee-list .icon { color: var(--good); margin-top: 2px; flex: none; }
+.check-list li::before { content: '\2192'; color: var(--accent); flex: none; }
+.warn-list li::before { color: var(--warn); }
+
+/* ---------- Filters, export and pager ---------- */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+.field-inline { display: grid; gap: 4px; font-size: 0.78rem; color: var(--text-muted); }
+.field-inline input, .field-inline select, .search-box input {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 10px; font: inherit; min-width: 160px;
+}
+.export-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.records-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.records-table th, .records-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.records-table th { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.record-row { animation: card-in 0.45s ease both; }
+.record-row:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* ---------- Hash chain strip ---------- */
+.chain-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.chain-block {
+  display: inline-flex; flex-direction: column; padding: 6px 10px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); position: relative;
+  animation: card-in 0.5s ease both;
+}
+.chain-block + .chain-block::before {
+  content: ''; position: absolute; left: -9px; top: 50%; width: 8px; height: 2px; background: var(--accent);
+}
+.chain-note { margin-left: 6px; }
+
+/* ---------- API reference ---------- */
+.api-summary { margin-bottom: 14px; }
+.ref-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.ref-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.ref-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ref-path { font-family: var(--mono); font-size: 0.92rem; }
+.ref-summary { color: var(--text-muted); font-size: 0.86rem; }
+.ref-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.ref-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0 0; }
+.ref-models dt { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ref-models dd { margin: 2px 0 0; }
+.method-get { background: color-mix(in srgb, var(--info) 22%, transparent); color: var(--info); }
+.method-post { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+
+/* ---------- Knowledge Base ---------- */
+.search-box { margin-bottom: 8px; }
+.search-box input { width: min(520px, 100%); min-width: 0; }
+.glossary-card p { margin: 0 0 8px; }
+.tool-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.tool-head h3 { margin: 0; font-size: 1rem; }
+.criteria-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.criteria-table th, .criteria-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.code-files { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.code-file { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.code-file p { margin: 6px 0; }
+.code-block { overflow-x: auto; background: var(--surface-2); border-radius: 10px; padding: 12px; font-size: 0.8rem; margin: 8px 0; }
+.code-block code { font-family: var(--mono); white-space: pre; }
+.flow-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.flow-step { display: flex; gap: 12px; align-items: flex-start; animation: slide-in 0.45s ease both; }
+.flow-step p { margin: 2px 0 0; }
+
+/* ---------- Check My Understanding ---------- */
+.quiz-progress { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 6px 0 4px; }
+.quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); transition: width 0.5s ease; }
+.option-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.option-list .option { width: 100%; text-align: left; display: flex; gap: 10px; align-items: flex-start; }
+.option-list .option:disabled { cursor: default; opacity: 1; }
+.explain { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+
+/* ---------- Motion: respect the user's setting ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .flow-dot, .flow-line, .record-row, .chain-block, .ref-card, .flow-step, .code-file { animation: none !important; }
+  .quiz-progress-fill { transition: none; }
+}

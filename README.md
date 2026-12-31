@@ -61,11 +61,12 @@ pip install -e ".[test]"
 pytest -q tests/unit --cov=app --cov-report=term
 ```
 
-Local stack (API on port 19053, PostgreSQL with pgvector on 25053):
+Local stack (API on port 19053, PostgreSQL with pgvector on 25053, React console on 18053):
 
 ```bash
 docker compose up --build
-open http://localhost:19053/docs
+open http://localhost:18053    # console
+open http://localhost:19053/docs    # Swagger UI
 ```
 
 Swagger UI is at `/docs`, the OpenAPI document at `/openapi.json`.
@@ -74,6 +75,37 @@ Every call needs two headers, set by the gateway and never by the client body:
 
 - `X-Tenant-Id`: the tenant (required, else 401)
 - `X-Role`: `writer`, `auditor` or `compliance` (anything else, or missing, is 403)
+
+## UI
+
+The console is a Vite, React 18 and TypeScript app in `ui/`, built on the same shell as ch30. It runs on port 18053 and
+proxies `/v1`, `/health`, `/openapi.json` and `/docs` to the API (`API_PROXY_TARGET`, `http://api:8000` in compose,
+`http://localhost:19053` for `npm run dev`).
+
+```bash
+cd ui
+npm ci
+npm test          # 32 offline vitest tests, no backend needed
+npm run build     # typecheck and production build
+npm run dev       # http://localhost:18053, needs the API on 19053
+```
+
+The left menu, in order:
+
+- **Overview**: four status cards (API liveness, audit store, export storage, hash chain), an animated SVG flow of a
+  governed action, and the audit record list. The list pages with keyset paging (10 per page, Previous and Next)
+  and filters for actor, action and outcome. **Export CSV** downloads the same filtered rows as CSV. It needs the
+  compliance role and is disabled for auditor.
+- **API reference**: every operation in the live `/openapi.json` with its tags, request model, response model and status
+  codes. The **Open Swagger UI** button links to `/docs`.
+- **Knowledge Base**: **Term glossary** (21 terms, each with its location in the code), **About this Project**
+  (purpose, implemented items, the README's "Not exercised" list, PRD acceptance statuses), and **Tools & Frameworks**
+  (each tool with its version and role). Its tab bar also holds **Code explainer**, with the layout file by file, the
+  request flows and the test map.
+- **Check My Understanding** (pinned to the bottom): 10 multiple-choice questions, four options each, with explanations.
+
+The console has no edit or delete control. The API has no such routes. The role selector in the top bar sets the
+`X-Role` header (auditor or compliance). The tenant is fixed to `tenant-demo`.
 
 ## Endpoints
 
@@ -125,6 +157,7 @@ for each process. Tools never take a tenant or role argument.
 ## Tests
 
 - 91 unit tests in `tests/unit/`, all passing.
+- 32 UI tests in `ui/src` (vitest, jsdom, mocked fetch, no backend): glossary and quiz content rules, the OpenAPI listing built from a copy of the real `/openapi.json`, routing for every menu item, and the overview's paging, export headers and absence of edit or delete controls.
 - Line coverage of `app/` is 85% overall. Excluding the two adapters that need AWS or PostgreSQL
   (`PostgresAuditStore` and `S3ExportSink`), coverage is 97%.
 
@@ -143,11 +176,11 @@ Test files map to the PRD acceptance criteria:
 
 ## Not exercised
 
-- `PostgresAuditStore` against a live database. The schema and trigger SQL are checked as strings only.
+- `PostgresAuditStore` under load or with concurrent writers. The compose stack runs it against a live database and seeds demo records; the schema and trigger SQL are checked as strings in unit tests only.
 - `S3ExportSink` (Object Lock and KMS). Only the in-memory sink is tested.
-- Live `docker compose up`. Docker was not running during the build. `docker compose config` was validated.
+- Load, failover and multi-instance runs of the compose stack. The stack is checked only by a health request, the UI smoke checks and the screenshots.
 - IAM policy in a real AWS account. The file is checked for its allow and deny sets only.
-- DynamoDB as the audit table. The PRD lists it as an option. This project uses Aurora PostgreSQL.
+- DynamoDB as the audit table. The PRD lists it as an option. This project uses PostgreSQL 16 in compose; Aurora PostgreSQL, the PRD's other option, is not deployed.
 - Concurrent writers across processes. The advisory lock is in the PostgreSQL path, which is not exercised.
 - Reconnect after a dropped database connection. The adapter does not reconnect; a restart is needed.
 - Tail truncation. Deleting the last record cannot be detected from the chain alone. Anchor the head hash
@@ -193,3 +226,22 @@ Test files map to the PRD acceptance criteria:
 
 8. **Why does the MCP server read the tenant and role from the environment, not from tool arguments?**
    Tool arguments are chosen by the model. Scope set by the host cannot be changed by the model's output.
+
+## Screenshots
+
+The screenshots were taken from the running docker compose stack (API, PostgreSQL and UI) with Chrome headless at 1400 x 1000.
+
+| Page | Screenshot |
+|---|---|
+| Overview: status cards, flow, audit records | ![Overview](docs/screenshots/overview.png) |
+| API reference: every operation from `/openapi.json` | ![API reference](docs/screenshots/api-reference.png) |
+| Knowledge Base: term glossary | ![Term glossary](docs/screenshots/knowledge-glossary.png) |
+| Knowledge Base: About this Project | ![About this Project](docs/screenshots/knowledge-about.png) |
+| Knowledge Base: code explainer tab | ![Code explainer](docs/screenshots/knowledge-code.png) |
+| Check My Understanding | ![Check My Understanding](docs/screenshots/check-my-understanding.png) |
+| Swagger UI (`/docs`) | ![Swagger UI](docs/screenshots/swagger.png) |
+
+**Compose verification (31 Dec 2026):** `docker compose up --build --wait` started postgres, api and ui, all reporting healthy.
+`GET http://localhost:19053/health/live` returned HTTP 200 and `/health/ready` reported `"store":"postgres"`. The console at
+`http://localhost:18053/` returned HTTP 200, and its proxied `/v1/audit/records` and `/openapi.json` also returned HTTP 200.
+The original build pass ran before the UI was added; this check ran afterwards.
